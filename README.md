@@ -14,7 +14,7 @@ in your ESPHome YAML:
 
 ```yaml
 external_components:
-  - source: github://Tuksi-Net/AC-Sense-ESPHome-Component
+  - source: github://tuksi/AC-Sense-ESPHome-Component
     components: [ac_sense]
 ```
 
