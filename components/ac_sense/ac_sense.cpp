@@ -23,7 +23,8 @@ void AcSenseComponent::setup() {
 }
 
 void AcSenseComponent::update() {
-  // Bit 0: GRAB LOW, clock once, sample live (pre-latch) output.
+  // Bit 0: with GRAB LOW, the CLOCK rising edge stores the AC state of all
+  // boards at once. DATA then shows board 0.
   pin_grab_->digital_write(false);
   delayMicroseconds(clock_half_us_);
 
@@ -34,7 +35,7 @@ void AcSenseComponent::update() {
 
   bool bit0 = pin_data_->digital_read();
 
-  // Latch all flip-flops.
+  // Switch the flip-flop inputs to the neighbouring board and let them settle.
   pin_grab_->digital_write(true);
   delayMicroseconds(grab_settle_us_);
 

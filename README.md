@@ -61,7 +61,7 @@ binary_sensor:
 | `pin_data`           | Pin schema (required)  | -       | Input pin reading the shifted-out data line.                               |
 | `num_channels`       | int, 1-64 (required)   | -       | Number of channels (shift-register bits) to read.                          |
 | `clock_half_us`      | int                    | `10`    | Half-period of the clock pulse, in microseconds.                           |
-| `grab_settle_us`     | int                    | `50`    | Settle time after asserting `GRAB` before shifting, in microseconds.       |
+| `grab_settle_us`     | int                    | `50`    | Settle time after raising `GRAB` before shifting, in microseconds.       |
 | `update_interval`    | time                   | `50ms`  | How often to poll all channels (standard `PollingComponent` option).       |
 
 ### `binary_sensor` platform (`ac_sense`)
@@ -79,11 +79,13 @@ logged at startup) but its state is simply discarded.
 
 Every `update_interval`, the component:
 
-1. Pulses `CLOCK` once with `GRAB` low and samples `DATA` for channel 1
-   (live, pre-latch read of board 0).
-2. Raises `GRAB` high and waits `grab_settle_us` for all flip-flops to latch.
-3. Pulses `CLOCK` once per remaining channel, sampling `DATA` after each
-   pulse.
+1. Pulses `CLOCK` once with `GRAB` low. The rising edge stores the AC state
+   of every board at the same moment, and `DATA` is sampled for channel 1.
+2. Raises `GRAB` high, which connects each board's flip-flop input to the
+   next board in the chain, and waits `grab_settle_us` for it to settle.
+   This stores nothing by itself.
+3. Pulses `CLOCK` once per remaining channel. Each rising edge shifts the
+   stored bits one board closer, and `DATA` is sampled after each pulse.
 4. Publishes state changes only (a log line is emitted per channel whenever
    AC presence changes).
 

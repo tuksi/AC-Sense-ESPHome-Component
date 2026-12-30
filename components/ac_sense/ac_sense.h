@@ -12,14 +12,19 @@ namespace ac_sense {
 // Reads a chain of shift-register boards over a custom GRAB/CLOCK/DATA
 // protocol:
 //
-// Bit 0 (live read, pre-latch):
-//   GRAB LOW -> CLOCK high -> CLOCK low -> sample DATA
-//   DATA is the live output of board 0's Schmitt/NAND chain, bypassing
-//   its flip-flop.
+// Every board has one flip-flop, which stores its input on the rising edge
+// of CLOCK. GRAB only selects that input; it stores nothing by itself:
+//   GRAB LOW  -> the board's own AC state
+//   GRAB HIGH -> the stored bit of the next board, further from the host
 //
-// Bits 1..N-1 (latched read):
-//   GRAB HIGH -> latches all flip-flops simultaneously.
-//   For each bit: CLOCK high -> CLOCK low -> sample DATA.
+// Bit 0 (load):
+//   GRAB LOW -> CLOCK high -> CLOCK low -> sample DATA
+//   The rising edge stores the AC state of all boards at the same moment.
+//   DATA is the flip-flop output of board 0.
+//
+// Bits 1..N-1 (shift):
+//   GRAB HIGH, then for each bit: CLOCK high -> CLOCK low -> sample DATA.
+//   Each rising edge moves every stored bit one board closer to the host.
 //   GRAB stays HIGH for the remainder of the read (and between reads).
 class AcSenseComponent : public PollingComponent {
  public:
